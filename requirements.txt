@@ -1,0 +1,18 @@
+# Wajib
+streamlit>=1.30
+numpy>=1.23
+pandas>=1.5
+scipy>=1.9
+scikit-learn>=1.2      # n_init="auto" pada KMeans butuh >= 1.2
+matplotlib>=3.6
+seaborn>=0.12
+openpyxl>=3.0          # baca file Excel (.xlsx)
+
+# Opsional tapi disarankan
+mlxtend>=0.22          # Apriori & FP-Growth resmi (tanpa ini dipakai Apriori bawaan skrip)
+kmodes>=0.12           # K-Modes & K-Prototypes (data kategorik/campuran)
+networkx>=3.0          # graf aturan asosiasi
+
+# Opsional, sering bermasalah dengan scikit-learn/numpy terbaru.
+# Tanpa ini skrip memakai K-Medoids bawaan. Hapus tanda # jika ingin mencoba:
+# scikit-learn-extra
