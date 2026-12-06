@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Materi Data Mining & Visualisasi</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fafaf8;--fg:#1f2328;--mut:#5b6470;--card:#fff;--bd:#e2e4e8;--ac:#5b3fd1;--cbg:#f1f0f7;--code:#17181d;--codefg:#e7e9ee;--note:#fff6dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14151a;--fg:#e8e9ed;--mut:#9aa1ad;--card:#1d1f26;--bd:#2d3039;--ac:#9d86ff;--cbg:#262338;--code:#0d0e12;--codefg:#e7e9ee;--note:#3a3320}}
+html{scroll-padding-top:70px;scroll-behavior:smooth;height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:6px;overflow-x:auto;padding:8px 12px;z-index:5}
+nav a{white-space:nowrap;text-decoration:none;color:var(--fg);padding:5px 12px;border-radius:99px;font-size:14px;background:var(--cbg)}
+nav a:hover{color:var(--ac)}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.9rem;margin:.6em 0 .2em}
+h2{font-size:1.45rem;margin:2em 0 .4em;padding-top:.5em;border-top:2px solid var(--ac)}
+h3{font-size:1.1rem;margin:1.4em 0 .3em;color:var(--ac)}
+p,li{max-width:70ch}
+.sub{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px 16px 12px;margin:12px 0}
+.use{border-left:4px solid var(--ac);background:var(--cbg);padding:8px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+.note{background:var(--note);padding:8px 14px;border-radius:8px;margin:10px 0;font-size:.95rem}
+pre{background:var(--code);color:var(--codefg);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+p code,td code,li code{background:var(--cbg);padding:1px 5px;border-radius:5px}
+.tw{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--bd);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--cbg)}
+.f{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--cbg);padding:8px 12px;border-radius:8px;overflow-x:auto;margin:8px 0;font-size:.95rem}
+.big{font-size:2.2rem;text-align:center;margin:2.2em 0 .1em;padding:.7em 0 .1em;border-top:4px solid var(--ac);letter-spacing:.01em}
+.bigsub{text-align:center;font-size:1.15rem;font-weight:600;color:var(--ac);margin:0 auto .3em;max-width:none}
+footer{text-align:center;color:var(--mut);font-size:.85rem;margin:3em 0 1em}
+</style>
+</head>
+<body>
+<nav>
+<a href="#unsup">Unsupervised</a><a href="#kmeans">K-Means</a><a href="#kmedoids">K-Medoids</a><a href="#kmodes">K-Modes</a><a href="#kproto">K-Prototypes</a><a href="#nonk">DBSCAN &amp; GMM</a><a href="#eval">Evaluasi</a><a href="#komparasi">Komparasi</a><a href="#nb">Naive Bayes</a><a href="#assoc">Association Rules</a><a href="#fs">Feature Selection</a><a href="#ringkasan">Rangkuman</a>
+</nav>
+<main>
+<h1>Data Mining & Visualisasi</h1>
+<p class="sub">Ringkasan materi dari PDF (Unsupervised Learning, Clustering &amp; Evaluasi, Naive Bayes, Association Rules, Feature Selection) lengkap dengan penjelasan sintaks, cara mengubah data, dan kegunaan tiap metode.</p>
+
+<h2 id="unsup">1. Pengantar Unsupervised Learning</h2>
+<p>Model belajar dari data <b>tanpa label</b> (tanpa target) untuk menemukan pola atau struktur. Ada tiga kelompok metode:</p>
+<div class="tw"><table>
+<tr><th>Metode</th><th>Fungsi</th><th>Contoh</th></tr>
+<tr><td>Clustering</td><td>Mengelompokkan data berdasarkan kemiripan</td><td>Segmentasi pelanggan (K-Means, Hierarchical, DBSCAN)</td></tr>
+<tr><td>Dimensionality Reduction</td><td>Mengurangi jumlah fitur, informasi penting tetap</td><td>PCA (varian terbesar), t-SNE (visualisasi 2D/3D)</td></tr>
+<tr><td>Association Rules</td><td>Menemukan hubungan antar item</td><td>Market basket: Roti + Keju → Mentega</td></tr>
+</table></div>
+<p>Pada clustering berbasis partisi, tujuannya meminimalkan <b>SSE</b> (Sum of Squared Errors):</p>
+<div class="f">SSE = Σ<sub>i=1..K</sub> Σ<sub>x∈Ci</sub> ‖x − c<sub>i</sub>‖²</div>
+<p>K = jumlah cluster, C<sub>i</sub> = anggota cluster ke-i, c<sub>i</sub> = pusat cluster. Semakin kecil SSE, semakin rapat anggota dalam cluster.</p>
+<p>Library dasar yang dipakai di semua contoh:</p>
+<pre><code>import numpy as np              # operasi angka/array
+import pandas as pd             # DataFrame (tabel data)
+import matplotlib.pyplot as plt # grafik dasar
+import seaborn as sns           # grafik statistik yang lebih rapi</code></pre>
+
+<h2 id="kmeans">2. K-Means</h2>
+<div class="use"><b>Kegunaan:</b> data <b>numerik</b> yang bersih, sebaran membulat, butuh cepat. <b>Kelemahan:</b> rata-rata sensitif terhadap outlier.</div>
+<h3>Tahapan</h3>
+<ol>
+<li>Tentukan K, pilih K centroid awal secara acak.</li>
+<li>Hitung jarak Euclidean tiap titik ke centroid: <code>d(x,c) = √Σ(x<sub>m</sub> − c<sub>m</sub>)²</code></li>
+<li>Masukkan tiap titik ke centroid terdekat.</li>
+<li>Perbarui centroid = rata-rata anggota: <code>c<sub>i</sub> = (1/|C<sub>i</sub>|) Σ x</code></li>
+<li>Ulangi sampai tidak ada titik pindah cluster atau iterasi maksimum tercapai.</li>
+</ol>
+<h3>Kode & penjelasan sintaks</h3>
+<pre><code>df = pd.read_csv("link_atau_file.csv")      # baca CSV jadi DataFrame
+df.head(5)                                  # lihat 5 baris pertama
+plt.scatter(df['Gaji_Bulanan_Juta'], df['Pengeluaran_Belanja_Juta'])  # sebaran awal
+
+from sklearn.cluster import KMeans
+inertia = []
+for k in range(1, 8):                       # coba K = 1..7
+    model = KMeans(n_clusters=k, random_state=42)
+    model.fit(df[['Gaji_Bulanan_Juta','Pengeluaran_Belanja_Juta']])
+    inertia.append(model.inertia_)          # inertia = SSE
+
+plt.plot(range(1,8), inertia, marker='o')   # Elbow Method
+plt.show()
+
+kmeans = KMeans(n_clusters=4, random_state=42, n_init='auto')
+df['Cluster'] = kmeans.fit_predict(df[['Gaji_Bulanan_Juta','Pengeluaran_Belanja_Juta']])
+sns.scatterplot(x='Gaji_Bulanan_Juta', y='Pengeluaran_Belanja_Juta', hue='Cluster', data=df)</code></pre>
+<div class="tw"><table>
+<tr><th>Sintaks</th><th>Artinya</th></tr>
+<tr><td><code>n_clusters=k</code></td><td>Jumlah cluster (K) yang dibentuk</td></tr>
+<tr><td><code>random_state=42</code></td><td>Mengunci angka acak agar hasil selalu sama saat diulang</td></tr>
+<tr><td><code>n_init='auto'</code></td><td>Berapa kali centroid awal dicoba; 'auto' diatur otomatis oleh sklearn</td></tr>
+<tr><td><code>.fit(X)</code></td><td>Melatih model pada data X (hanya fitur numerik, bukan seluruh df)</td></tr>
+<tr><td><code>.inertia_</code></td><td>Nilai SSE setelah fit; dipakai untuk Elbow Method</td></tr>
+<tr><td><code>.fit_predict(X)</code></td><td>Fit sekaligus mengembalikan label cluster tiap baris; hasilnya disimpan sebagai kolom baru</td></tr>
+<tr><td><code>hue='Cluster'</code></td><td>Mewarnai titik berdasarkan kolom Cluster</td></tr>
+</table></div>
+<div class="note"><b>Memilih K:</b> plot inertia terhadap K, pilih titik “siku” (elbow) tempat penurunan mulai melandai. Pada materi dipilih K = 4.</div>
+
+<h2 id="kmedoids">3. K-Medoids</h2>
+<div class="use"><b>Kegunaan:</b> data numerik yang <b>mengandung outlier tetapi outlier tidak boleh dibuang</b>. Pusat cluster berupa <b>titik asli</b> (medoid), bukan rata-rata, sehingga tidak mudah tertarik outlier.</div>
+<h3>Tahapan</h3>
+<ol>
+<li>Pilih K observasi acak sebagai medoid awal.</li>
+<li>Hitung jarak (Euclidean atau Manhattan) ke semua medoid.</li>
+<li>Tempatkan tiap titik ke medoid terdekat.</li>
+<li>Uji titik non-medoid sebagai pengganti; ganti jika <code>Cost = Σ Σ d(x, m<sub>i</sub>)</code> turun.</li>
+<li>Ulangi sampai tidak ada penggantian yang menurunkan cost.</li>
+</ol>
+<h3>Ilustrasi (P₃ outlier)</h3>
+<div class="tw"><table>
+<tr><th>Kandidat medoid</th><th>Total cost</th></tr>
+<tr><td>P₁ (10, 20)</td><td>85,09</td></tr>
+<tr><td>P₂ (12, 24)</td><td><b>80,63 ← terpilih</b></td></tr>
+<tr><td>P₃ (50, 90)</td><td>156,78</td></tr>
+</table></div>
+<p>K-Means menghasilkan pusat (24,0; 44,67) yang tertarik jauh oleh P₃, sedangkan K-Medoids tetap di P₂ yang mewakili kelompok normal.</p>
+<pre><code>!pip install scikit-learn-extra               # KMedoids tidak ada di sklearn biasa
+from sklearn_extra.cluster import KMedoids
+
+km  = KMeans(n_clusters=2, random_state=42, n_init='auto')
+kmd = KMedoids(n_clusters=2, random_state=42)
+X = df[['Lama_Langganan_Bulan','Total_Tagihan_Ribu']]
+label_km, label_kmed = km.fit_predict(X), kmd.fit_predict(X)
+
+plt.scatter(X.iloc[:,0], X.iloc[:,1], c=label_kmed, cmap='viridis', alpha=0.6)
+plt.scatter(kmd.cluster_centers_[:,0], kmd.cluster_centers_[:,1], c='red', s=150, marker='P')</code></pre>
+<div class="tw"><table>
+<tr><th>Sintaks</th><th>Artinya</th></tr>
+<tr><td><code>!pip install ...</code></td><td>Tanda <code>!</code> menjalankan perintah terminal dari Colab/Jupyter</td></tr>
+<tr><td><code>X.iloc[:,0]</code></td><td>Ambil semua baris, kolom ke-0 (sumbu X plot)</td></tr>
+<tr><td><code>c=label</code>, <code>cmap</code></td><td>Warna titik mengikuti label cluster, memakai palet viridis</td></tr>
+<tr><td><code>alpha=0.6</code></td><td>Transparansi titik agar tumpukan data terlihat</td></tr>
+<tr><td><code>cluster_centers_</code></td><td>Koordinat pusat (pada KMedoids = medoid asli); <code>s</code> ukuran, <code>marker</code> bentuk penanda</td></tr>
+</table></div>
+
+<h2 id="kmodes">4. K-Modes</h2>
+<div class="use"><b>Kegunaan:</b> data <b>kategorik murni</b> (teks), karena rata-rata dan jarak Euclidean tidak bermakna pada kategori. Pusat cluster = <b>modus</b> (kategori terbanyak per kolom).</div>
+<div class="f">d(X,Q) = Σ δ(x<sub>j</sub>, q<sub>j</sub>), δ = 0 jika sama, 1 jika beda (Simple Matching Dissimilarity)</div>
+<p>Contoh: X = (S1, Fashion, E-Wallet) vs pusat Q = (S1, Elektronik, E-Wallet) → d = 0 + 1 + 0 = <b>1</b>.</p>
+<p>Tahapan: inisialisasi K modus → hitung dissimilarity → tugaskan ke cluster terkecil → perbarui modus → ulangi sampai tidak ada yang pindah.</p>
+<pre><code>!pip install kmodes
+from kmodes.kmodes import KModes
+
+cost = []
+for k in range(1, 7):
+    m = KModes(n_clusters=k, random_state=42)
+    m.fit(df_kmodes)                 # seluruh kolom harus kategorik
+    cost.append(m.cost_)             # total dissimilarity, untuk elbow
+plt.plot(range(1,7), cost, marker='o')
+
+kmodes = KModes(n_clusters=3, random_state=42)
+df_kmodes['Cluster'] = kmodes.fit_predict(df_kmodes)
+centroids = pd.DataFrame(kmodes.cluster_centroids_, columns=df_kmodes.columns[:-1])
+print(centroids)                     # modus tiap cluster</code></pre>
+<p><code>cost_</code> adalah pengganti inertia. <code>cluster_centroids_</code> berisi modus tiap kolom; <code>columns[:-1]</code> membuang kolom terakhir (Cluster) agar jumlah nama kolom cocok.</p>
+
+<h2 id="kproto">5. K-Prototypes</h2>
+<div class="use"><b>Kegunaan:</b> data <b>campuran</b> (numerik + kategorik) dalam satu dataset. Menggabungkan logika K-Means dan K-Modes, sehingga informasi skala angka tidak hilang dan atribut kategori tetap terbaca tanpa perlu konversi dummy yang kaku. Pusat cluster disebut <b>prototype</b> = rata-rata (mean) untuk kolom numerik + <b>modus</b> untuk kolom kategorik.</div>
+<div class="f">d(X,Q) = Σ<sub>j=1..p<sub>r</sub></sub> (x<sub>j</sub> − q<sub>j</sub>)² + γ Σ<sub>j=p<sub>r</sub>+1..p</sub> δ(x<sub>j</sub>, q<sub>j</sub>)</div>
+<ul>
+<li><code>p<sub>r</sub></code>: jumlah fitur numerik, dihitung dengan kuadrat jarak Euclidean.</li>
+<li><code>p − p<sub>r</sub></code>: jumlah fitur kategorik, dihitung dengan matching dissimilarity (δ = 0 jika sama, 1 jika beda).</li>
+<li><code>γ</code>: bobot penyeimbang agar fitur kategorik dan numerik tidak saling mendominasi.</li>
+</ul>
+<h3>Tahapan</h3>
+<ol>
+<li><b>Inisialisasi:</b> tentukan K dan pilih K prototype awal dari dataset.</li>
+<li><b>Perhitungan jarak gabungan:</b> hitung jarak tiap observasi ke seluruh prototype memakai jarak numerik ditambah jarak kategorik berbobot γ.</li>
+<li><b>Penugasan cluster:</b> tempatkan observasi ke cluster dengan jarak prototype terkecil.</li>
+<li><b>Pembaruan prototype:</b> bagian numerik diperbarui dengan mean, bagian kategorik dengan modus.</li>
+<li><b>Kondisi berhenti:</b> ulangi langkah 2 sampai 4 hingga komposisi anggota cluster konvergen.</li>
+</ol>
+<h3>Kode & penjelasan sintaks</h3>
+<pre><code>from kmodes.kprototypes import KPrototypes
+
+df_kproto = pd.read_csv('https://drive.google.com/uc?id=1OMFY-xTODP9UeoN-yxXWXQCbUL8fhPVX')
+print(df_kproto.head())
+
+kategorik = [3, 4, 5]                 # indeks kolom kategorik (mulai dari 0)
+cost_kproto = []
+K_range = range(1, 7)
+
+for k in K_range:
+    model = KPrototypes(n_clusters=k, random_state=42)
+    model.fit(df_kproto, categorical=kategorik)
+    cost_kproto.append(model.cost_)   # total jarak gabungan, untuk elbow
+
+plt.figure(figsize=(6, 4))
+plt.plot(K_range, cost_kproto, marker='o', color='crimson')
+
+kp = KPrototypes(n_clusters=3, random_state=42)
+df_kproto['Cluster'] = kp.fit_predict(df_kproto, categorical=[3, 4, 5])
+
+prototype_centroids = pd.DataFrame(kp.cluster_centroids_, columns=df_kproto.columns[:-1])
+print(prototype_centroids)            # prototype (mean + modus) tiap cluster</code></pre>
+<div class="tw"><table>
+<tr><th>Sintaks</th><th>Kegunaan</th><th>Yang diganti jika data/variabel berubah</th></tr>
+<tr><td><code>from kmodes.kprototypes import KPrototypes</code></td><td>Memanggil class K-Prototypes dari library <code>kmodes</code> (bukan sklearn). Install dulu dengan <code>!pip install kmodes</code> di Colab.</td><td>Tidak ada yang diganti.</td></tr>
+<tr><td><code>df_kproto = pd.read_csv('...')</code></td><td>Membaca file CSV menjadi DataFrame bernama <code>df_kproto</code>. Link Google Drive memakai format <code>uc?id=ID_FILE</code>.</td><td>Ganti isi tanda kutip dengan link/path file barumu. Nama <code>df_kproto</code> bebas, tetapi harus diganti di <b>semua</b> baris berikutnya. Untuk Excel: <code>pd.read_excel('file.xlsx')</code>; jika pemisah titik koma: tambah <code>sep=';'</code>.</td></tr>
+<tr><td><code>print(df_kproto.head())</code></td><td>Menampilkan 5 baris pertama untuk memeriksa isi data dan urutan kolom. Berguna untuk menentukan indeks kolom kategorik.</td><td>Ganti nama DataFrame. Tambahkan <code>df_kproto.dtypes</code> untuk melihat mana kolom angka dan mana teks.</td></tr>
+<tr><td><code>kategorik = [3, 4, 5]</code></td><td>Daftar <b>nomor urut kolom</b> yang bertipe kategorik, dihitung mulai dari 0 (kolom pertama = 0). Kolom yang tidak disebut dianggap numerik.</td><td><b>Wajib diganti</b> sesuai posisi kolom kategorik di datamu. Contoh: kolom 0-1 numerik dan kolom 2 kategorik → <code>[2]</code>. Kolom ID/nama sebaiknya dibuang dulu (<code>df.drop(columns=['ID'])</code>) agar tidak ikut dihitung.</td></tr>
+<tr><td><code>cost_kproto = []</code></td><td>Membuat list kosong untuk menampung nilai cost setiap K.</td><td>Nama bebas.</td></tr>
+<tr><td><code>K_range = range(1, 7)</code></td><td>Rentang K yang dicoba: 1 sampai 6 (angka terakhir tidak ikut).</td><td>Ubah sesuai kebutuhan, mis. <code>range(2, 11)</code> untuk K = 2..10. Batas atas tidak boleh melebihi jumlah baris data.</td></tr>
+<tr><td><code>for k in K_range:</code></td><td>Mengulang pelatihan model untuk tiap nilai K.</td><td>Tidak ada, kecuali nama <code>K_range</code> diganti.</td></tr>
+<tr><td><code>model = KPrototypes(n_clusters=k, random_state=42)</code></td><td>Membuat model dengan K cluster. <code>random_state</code> mengunci inisialisasi acak agar hasil konsisten.</td><td><code>random_state</code> bebas (angka apa saja). Opsional: <code>init='Cao'</code> (inisialisasi lebih stabil), <code>gamma=...</code> (atur bobot kategorik; jika kosong dihitung otomatis), <code>n_init=5</code> (coba beberapa kali).</td></tr>
+<tr><td><code>model.fit(df_kproto, categorical=kategorik)</code></td><td>Melatih model pada <b>seluruh</b> kolom data. Argumen <code>categorical</code> memberi tahu kolom mana yang kategorik.</td><td>Ganti <code>df_kproto</code> dengan nama DataFrame-mu. Pastikan kolom numerik benar-benar angka dan tidak ada nilai kosong (NaN) sebelum fit.</td></tr>
+<tr><td><code>cost_kproto.append(model.cost_)</code></td><td>Menyimpan <code>cost_</code> (total jarak gabungan data ke prototype-nya). Makin kecil makin rapat, dipakai untuk Elbow.</td><td>Tidak ada.</td></tr>
+<tr><td><code>plt.figure(figsize=(6, 4))</code></td><td>Membuat kanvas grafik: lebar 6, tinggi 4 inci.</td><td>Ubah ukuran sesuai selera.</td></tr>
+<tr><td><code>plt.plot(K_range, cost_kproto, marker='o', color='crimson')</code></td><td>Menggambar grafik Elbow: sumbu X = K, sumbu Y = cost. Cari titik siku tempat penurunan mulai melandai.</td><td><code>color</code> dan <code>marker</code> bebas. Tambahkan <code>plt.xlabel('K')</code>, <code>plt.ylabel('Cost')</code>, <code>plt.title('Elbow K-Prototypes')</code>, lalu <code>plt.show()</code> agar grafik lengkap.</td></tr>
+<tr><td><code>kp = KPrototypes(n_clusters=3, random_state=42)</code></td><td>Membuat model <b>final</b> dengan K pilihan.</td><td>Ganti <code>3</code> dengan K hasil Elbow dari datamu.</td></tr>
+<tr><td><code>df_kproto['Cluster'] = kp.fit_predict(df_kproto, categorical=[3, 4, 5])</code></td><td>Melatih model final dan menyimpan label cluster (0, 1, 2, ...) tiap baris ke kolom baru <code>Cluster</code>.</td><td>Ganti nama DataFrame, dan isi <code>[3, 4, 5]</code> harus <b>sama persis</b> dengan <code>kategorik</code> di atas. Nama kolom <code>'Cluster'</code> bebas.</td></tr>
+<tr><td><code>prototype_centroids = pd.DataFrame(kp.cluster_centroids_, columns=df_kproto.columns[:-1])</code></td><td>Membuat tabel prototype tiap cluster: rata-rata untuk kolom numerik, modus untuk kolom kategorik. <code>[:-1]</code> membuang kolom terakhir (<code>Cluster</code>) agar jumlah nama kolom cocok.</td><td>Ganti nama DataFrame. Jika kolom kategorik <b>tidak</b> berada paling belakang, urutan centroid berbeda dari urutan df (kmodes menaruh numerik dulu, baru kategorik), jadi susun nama kolom manual: <code>columns=kolom_numerik + kolom_kategorik</code>.</td></tr>
+<tr><td><code>print(prototype_centroids)</code></td><td>Menampilkan profil tiap cluster untuk diinterpretasi (mis. cluster 0 = gaji tinggi, suka e-wallet).</td><td>Ganti nama variabel jika diganti di atas.</td></tr>
+</table></div>
+<div class="note"><b>Checklist saat memakai data baru (K-Prototypes):</b>
+<ol>
+<li>Ganti link/path dan nama DataFrame.</li>
+<li>Cek urutan kolom lewat <code>.head()</code>, lalu isi <code>kategorik</code> dengan indeks kolom kategorik (mulai dari 0). Samakan di <code>fit_predict</code>.</li>
+<li>Buang kolom ID/nama, tangani nilai kosong, pastikan kolom numerik bertipe angka.</li>
+<li>Jalankan Elbow, pilih K di titik siku, lalu isi <code>n_clusters</code> pada model final.</li>
+<li>Periksa <code>columns=...</code> pada centroid (numerik dulu, kategorik kemudian).</li>
+</ol></div>
+
+<h2 id="nonk">6. Algoritma Alternatif Non K-Based</h2>
+<p>Tidak semua dataset cocok dengan asumsi bentuk cluster bulat maupun penugasan tegas milik keluarga K-Based. Dua pendekatan alternatif yang paling sering digunakan adalah DBSCAN dan Gaussian Mixture Model.</p>
+
+<h3 id="dbscan">DBSCAN</h3>
+<div class="use"><b>Kegunaan:</b> pola <b>melengkung non-linear</b> dan deteksi <b>noise</b>. Algoritma berbasis kepadatan yang mengelompokkan titik yang saling berdekatan rapat dalam radius tertentu. Tidak membutuhkan penentuan jumlah K di awal.</div>
+<ul>
+<li><code>eps</code>: radius pencarian tetangga di sekitar suatu titik.</li>
+<li><code>min_samples</code>: jumlah minimum titik dalam radius <code>eps</code> agar area dianggap padat.</li>
+</ul>
+<p>Setiap data dikategorikan sebagai <b>Core Point</b> jika berada di area padat, <b>Border Point</b> jika berada di pinggir area padat, atau <b>Noise</b> (diberi label <code>-1</code>) jika terisolasi sendiri. Keunggulan utama: mampu mendeteksi pola melengkung non-linear sekaligus menyaring outlier secara otomatis.</p>
+<pre><code>from sklearn.cluster import DBSCAN
+
+dbscan = DBSCAN(eps=1.5, min_samples=5)
+df['Cluster'] = dbscan.fit_predict(X)</code></pre>
+<div class="tw"><table>
+<tr><th>Sintaks</th><th>Kegunaan</th><th>Yang diganti jika data/variabel berubah</th></tr>
+<tr><td><code>from sklearn.cluster import DBSCAN</code></td><td>Memanggil class DBSCAN dari sklearn.</td><td>Tidak ada.</td></tr>
+<tr><td><code>DBSCAN(eps=1.5, min_samples=5)</code></td><td>Membuat model. <code>eps</code> = radius tetangga, <code>min_samples</code> = jumlah minimum titik dalam radius agar area dianggap padat.</td><td><b>Wajib disesuaikan</b> dengan skala data. <code>eps</code> terlalu kecil → banyak noise, terlalu besar → cluster menyatu. Patokan <code>min_samples</code>: sekitar 2 × jumlah fitur (minimal 3). Jika fitur sudah distandarisasi, <code>eps</code> sering di rentang 0.3 sampai 1.5.</td></tr>
+<tr><td><code>df['Cluster'] = dbscan.fit_predict(X)</code></td><td>Melatih model dan menyimpan label cluster. Titik noise otomatis berlabel <code>-1</code>.</td><td><code>X</code> adalah data <b>numerik</b> yang dipakai, mis. <code>X = df[['Gaji','Belanja']]</code> (ganti nama kolom sesuai datamu). Ganti <code>df</code> jika nama DataFrame berbeda. Disarankan menstandarkan dulu: <code>StandardScaler().fit_transform(X)</code>.</td></tr>
+</table></div>
+
+<h3 id="gmm">Gaussian Mixture Model (GMM)</h3>
+<div class="use"><b>Kegunaan:</b> data berbentuk <b>elips tumpang tindih</b> dan butuh <b>probabilitas</b> keanggotaan. Pendekatan probabilistik yang mengasumsikan seluruh data dibangkitkan oleh campuran beberapa distribusi Normal multivariat.</div>
+<p>Parameter rata-rata, matriks kovariansi, dan bobot tiap komponen distribusi diestimasi melalui algoritma <b>Expectation-Maximization (EM)</b>. Berbeda dengan K-Means yang bersifat <i>hard clustering</i>, GMM menghasilkan <b>soft clustering</b>, yaitu nilai probabilitas keanggotaan setiap data ke seluruh cluster. Sangat cocok untuk sebaran data elips yang orientasinya miring dan saling tumpang tindih.</p>
+<pre><code>from sklearn.mixture import GaussianMixture
+
+gmm = GaussianMixture(n_components=3, random_state=42)
+df['Cluster'] = gmm.fit_predict(X)
+probabilitas = gmm.predict_proba(X)</code></pre>
+<div class="tw"><table>
+<tr><th>Sintaks</th><th>Kegunaan</th><th>Yang diganti jika data/variabel berubah</th></tr>
+<tr><td><code>from sklearn.mixture import GaussianMixture</code></td><td>Memanggil class GMM dari sklearn.</td><td>Tidak ada.</td></tr>
+<tr><td><code>GaussianMixture(n_components=3, random_state=42)</code></td><td>Membuat model campuran 3 distribusi Normal (3 cluster). <code>random_state</code> mengunci inisialisasi EM.</td><td>Ganti <code>3</code> dengan jumlah cluster pilihanmu (pilih dengan AIC/BIC terkecil). Opsional: <code>covariance_type='full'</code> (elips miring bebas, default), <code>'diag'</code>, <code>'spherical'</code>, <code>'tied'</code>.</td></tr>
+<tr><td><code>df['Cluster'] = gmm.fit_predict(X)</code></td><td>Melatih model dengan EM lalu menyimpan label cluster (komponen dengan probabilitas tertinggi).</td><td>Ganti <code>X</code> dengan data numerik milikmu (mis. <code>X = df[['Gaji','Belanja']]</code>) dan nama DataFrame jika berbeda.</td></tr>
+<tr><td><code>probabilitas = gmm.predict_proba(X)</code></td><td>Menghasilkan matriks probabilitas keanggotaan: tiap baris = satu data, tiap kolom = satu cluster, jumlah per baris = 1.</td><td>Nama variabel bebas. Jumlah kolom hasil otomatis = <code>n_components</code>.</td></tr>
+</table></div>
+<p>Memilih jumlah komponen dengan AIC/BIC (ilustrasi di luar materi; pilih nilai <b>terkecil</b>):</p>
+<pre><code>aic, bic = [], []
+for k in range(1, 8):
+    g = GaussianMixture(n_components=k, random_state=42).fit(X)
+    aic.append(g.aic(X))
+    bic.append(g.bic(X))
+plt.plot(range(1, 8), bic, marker='o', label='BIC')
+plt.plot(range(1, 8), aic, marker='s', label='AIC')
+plt.legend()</code></pre>
+<p>Ganti <code>range(1, 8)</code> (rentang K) dan <code>X</code> (data numerikmu). K terbaik = titik dengan BIC/AIC paling rendah.</p>
+
+<h2 id="eval">7. Evaluasi Hasil Clustering</h2>
+<p>Karena clustering bekerja tanpa label, pemilihan jumlah cluster K dan penilaian kualitas hasil dilakukan melalui metode evaluasi berikut.</p>
+<h3>Penentuan K Optimal dengan Elbow Method</h3>
+<p>Grafik nilai penyimpangan terhadap berbagai nilai K diamati untuk mencari titik patahan siku, yaitu kondisi saat penambahan K tidak lagi menurunkan penyimpangan secara drastis.</p>
+<ul>
+<li>Pada <b>K-Means</b> dan <b>K-Medoids</b>, metrik yang diplot adalah <code>model.inertia_</code>.</li>
+<li>Pada <b>K-Modes</b> dan <b>K-Prototypes</b>, metrik yang diplot adalah <code>model.cost_</code>.</li>
+</ul>
+<h3>Intrinsic Evaluation</h3>
+<p>Menilai kualitas hasil clustering hanya dari data dan label cluster yang terbentuk, tanpa ground truth. Fokusnya adalah kerapatan di dalam cluster (<b>cohesion</b>) dan jarak pemisahan antar cluster (<b>separation</b>).</p>
+<div class="tw"><table>
+<tr><th>Metrik</th><th>Rumus</th><th>Interpretasi</th></tr>
+<tr><td>Silhouette Score</td><td><code>s(i) = (b(i) − a(i)) / max(a(i), b(i))</code></td><td>Rentang −1 hingga 1. Nilai di atas 0.5 menandakan cluster terpisah baik, nilai negatif menandakan indikasi salah cluster.</td></tr>
+<tr><td>Davies-Bouldin Index</td><td><code>DB = (1/K) Σ<sub>i=1..K</sub> max<sub>j≠i</sub> (σ<sub>i</sub> + σ<sub>j</sub>) / d(c<sub>i</sub>, c<sub>j</sub>)</code></td><td>Semakin kecil semakin baik. Nilai di bawah 1 menandakan cluster kompak dan terpisah jelas.</td></tr>
+</table></div>
+<h3>Extrinsic Evaluation</h3>
+<p>Hanya digunakan ketika tersedia label asli sebagai pembanding pada tahap eksperimen atau validasi benchmark.</p>
+<div class="tw"><table>
+<tr><th>Metrik</th><th>Tujuan Pengukuran</th><th>Interpretasi</th></tr>
+<tr><td>Adjusted Rand Index</td><td>Kesesuaian pasangan hasil cluster terhadap label asli dengan koreksi peluang acak.</td><td>Nilai 1 berarti identik sempurna, 0 berarti setara pengelompokan acak.</td></tr>
+<tr><td>Normalized Mutual Information</td><td>Besaran informasi bersama antara hasil clustering dan label asli.</td><td>Rentang 0 hingga 1. Semakin mendekati 1, kesesuaian semakin tinggi.</td></tr>
+</table></div>
+<h3>Contoh kode (ilustrasi di luar materi)</h3>
+<pre><code>from sklearn.metrics import silhouette_score, davies_bouldin_score
+from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
+
+labels = kmeans.fit_predict(X)
+print(silhouette_score(X, labels))               # makin mendekati 1 makin baik
+print(davies_bouldin_score(X, labels))           # makin kecil makin baik
+
+# hanya jika label asli (y_true) tersedia
+print(adjusted_rand_score(y_true, labels))
+print(normalized_mutual_info_score(y_true, labels))</code></pre>
+<div class="tw"><table>
+<tr><th>Sintaks</th><th>Kegunaan</th><th>Yang diganti jika data/variabel berubah</th></tr>
+<tr><td><code>from sklearn.metrics import silhouette_score, davies_bouldin_score</code></td><td>Memanggil fungsi evaluasi intrinsik (tanpa label asli).</td><td>Tidak ada.</td></tr>
+<tr><td><code>from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score</code></td><td>Memanggil fungsi evaluasi ekstrinsik (butuh label asli).</td><td>Tidak perlu jika kamu tidak punya label asli.</td></tr>
+<tr><td><code>labels = kmeans.fit_predict(X)</code></td><td>Menjalankan clustering dan menyimpan label hasil.</td><td>Ganti <code>kmeans</code> dengan model-mu (<code>dbscan</code>, <code>gmm</code>, dst.) dan <code>X</code> dengan data numerik yang sama seperti saat clustering.</td></tr>
+<tr><td><code>silhouette_score(X, labels)</code></td><td>Menghitung rata-rata Silhouette semua titik. Mendekati 1 = cluster terpisah baik, negatif = salah cluster.</td><td>Ganti <code>X</code> dan <code>labels</code>. Untuk DBSCAN, buang titik noise (<code>-1</code>) dulu. <b>Tidak cocok untuk K-Prototypes/K-Modes</b> karena memakai jarak Euclidean pada data campuran.</td></tr>
+<tr><td><code>davies_bouldin_score(X, labels)</code></td><td>Menghitung Davies-Bouldin Index. Makin kecil makin baik (di bawah 1 = kompak dan terpisah jelas).</td><td>Ganti <code>X</code> dan <code>labels</code>, sama seperti Silhouette.</td></tr>
+<tr><td><code>adjusted_rand_score(y_true, labels)</code></td><td>Membandingkan hasil cluster dengan label asli, dikoreksi peluang acak. 1 = identik, 0 = setara acak.</td><td><code>y_true</code> = kolom label asli di datamu (mis. <code>df['Kelas_Asli']</code>). Panjangnya harus sama dengan <code>labels</code>.</td></tr>
+<tr><td><code>normalized_mutual_info_score(y_true, labels)</code></td><td>Mengukur informasi bersama antara cluster dan label asli (0 sampai 1).</td><td>Ganti <code>y_true</code> dan <code>labels</code>.</td></tr>
+</table></div>
+
+<h2 id="komparasi">8. Tabel Komparasi Pemilihan Algoritma</h2>
+<div class="tw"><table>
+<tr><th>Algoritma</th><th>Tipe Data</th><th>Pusat Cluster</th><th>Ketahanan Outlier</th><th>Penentuan K Optimal</th><th>Kapan Digunakan</th></tr>
+<tr><td><b>K-Means</b></td><td>Numerik</td><td>Mean</td><td>Sensitif</td><td>Elbow via inertia</td><td>Data numerik bersih dengan sebaran bulat</td></tr>
+<tr><td><b>K-Medoids</b></td><td>Numerik</td><td>Medoid</td><td>Sangat Kuat</td><td>Elbow via inertia</td><td>Data numerik yang mengandung outlier ekstrem</td></tr>
+<tr><td><b>K-Modes</b></td><td>Kategorik</td><td>Modus</td><td>Kuat</td><td>Elbow via cost</td><td>Data teks murni seperti survei dan preferensi</td></tr>
+<tr><td><b>K-Prototypes</b></td><td>Campuran</td><td>Prototype</td><td>Sedang</td><td>Elbow via cost</td><td>Data gabungan angka dan teks kategori</td></tr>
+<tr><td><b>DBSCAN</b></td><td>Numerik</td><td>Kepadatan</td><td>Otomatis label −1</td><td>Parameter eps dan min samples</td><td>Pola lengkung non-linear dan deteksi noise</td></tr>
+<tr><td><b>Gaussian Mixture Model</b></td><td>Numerik</td><td>Distribusi Normal</td><td>Sedang</td><td>Nilai AIC atau BIC</td><td>Data elips tumpang tindih dan butuh probabilitas</td></tr>
+</table></div>
+
+<h2 id="nb">9. Naive Bayes</h2>
+<div class="use"><b>Kegunaan:</b> klasifikasi berbasis probabilitas (supervised). Cepat, sederhana, bagus untuk data kategorik dan teks. Asumsi “naif”: antar fitur saling bebas jika kelas diketahui.</div>
+<div class="f">ŷ = argmax<sub>c</sub> [ P(Y=c) · Π<sub>j</sub> P(X<sub>j</sub>=x<sub>j</sub> | Y=c) ]</div>
+<p><b>Prior</b> P(Y=c) = proporsi kelas. <b>Likelihood</b> P(X<sub>j</sub>|Y=c) = peluang nilai fitur pada kelas. Penyebut P(X) sama untuk semua kelas sehingga cukup membandingkan pembilang (aturan MAP).</p>
+<h3>Varian dan kapan dipakai</h3>
+<div class="tw"><table>
+<tr><th>Varian</th><th>Tipe fitur</th><th>Contoh kasus</th></tr>
+<tr><td>Categorical NB</td><td>Kategorik/ordinal (+ Laplace smoothing)</td><td>Ketepatan waktu mahasiswa, persetujuan kredit</td></tr>
+<tr><td>Gaussian NB</td><td>Numerik kontinu (distribusi normal)</td><td>Iris, diagnosis medis, sensor</td></tr>
+<tr><td>Multinomial NB</td><td>Cacah/frekuensi diskrit</td><td>Klasifikasi dokumen, spam (Bag of Words/TF-IDF)</td></tr>
+<tr><td>Bernoulli NB</td><td>Biner 0/1</td><td>Ada/tidaknya kata tertentu</td></tr>
+<tr><td>Mixed/Hybrid</td><td>Kategorik + numerik</td><td>Survei/transaksi: CategoricalNB untuk kategorik, GaussianNB untuk kontinu</td></tr>
+</table></div>
+<div class="note"><b>Laplace smoothing (α):</b> jika suatu kategori tidak pernah muncul di kelas, peluangnya 0 dan menghapus seluruh perkalian (zero-frequency problem). Rumus: P = (N + α) / (N<sub>c</sub> + α·K), K = jumlah kategori unik fitur. Biasanya α = 1.</div>
+<h3>Contoh hitung manual (14 mahasiswa)</h3>
+<p>Prior: P(Tepat_Waktu) = 10/14 ≈ 0,7143; P(Terlambat) = 4/14 ≈ 0,2857. Likelihood fitur Cuaca:</p>
+<div class="tw"><table>
+<tr><th>Cuaca</th><th>| Tepat_Waktu (10)</th><th>| Terlambat (4)</th></tr>
+<tr><td>Cerah</td><td>4/10 = 0,40</td><td>1/4 = 0,25</td></tr>
+<tr><td>Mendung</td><td>4/10 = 0,40</td><td>0/4 = 0 ← butuh Laplace</td></tr>
+<tr><td>Hujan</td><td>2/10 = 0,20</td><td>3/4 = 0,75</td></tr>
+</table></div>
+<p>Langkah akhir: kalikan prior dengan semua likelihood tiap kelas, kelas dengan hasil terbesar adalah prediksi.</p>
+<h3>Kode: tabel frekuensi & encoding</h3>
+<pre><code>from sklearn.preprocessing import OrdinalEncoder   # ubah kategori teks jadi angka
+
+df = pd.DataFrame(data)             # dict -> DataFrame
+
+fitur_cols = ['Cuaca','Jarak_Kos','Jam_Bangun','Transportasi']
+target_col = 'Status'
+ringkasan = []
+for fitur in fitur_cols:
+    tabel = pd.crosstab(df[fitur], df[target_col])  # hitung frekuensi kategori per kelas
+    tabel = tabel.reset_index()                     # index jadi kolom biasa
+    tabel.insert(0, 'Fitur', fitur)                 # sisipkan kolom nama fitur di posisi 0
+    tabel = tabel.rename(columns={fitur: 'Kategori'})
+    ringkasan.append(tabel)
+
+hasil_frekuensi = pd.concat(ringkasan, ignore_index=True)  # gabung semua tabel
+display(hasil_frekuensi)</code></pre>
+<div class="tw"><table>
+<tr><th>Sintaks</th><th>Artinya</th></tr>
+<tr><td><code>pd.crosstab(a, b)</code></td><td>Tabel silang: baris = kategori fitur, kolom = kelas target; isinya hitungan. Inilah bahan untuk likelihood (N<sub>c,j,x</sub>)</td></tr>
+<tr><td><code>reset_index()</code></td><td>Menjadikan index (nama kategori) kolom biasa</td></tr>
+<tr><td><code>insert(0,'Fitur',fitur)</code></td><td>Menambah kolom di posisi pertama berisi nama fitur</td></tr>
+<tr><td><code>rename(columns={...})</code></td><td>Mengubah nama kolom agar seragam</td></tr>
+<tr><td><code>pd.concat(list, ignore_index=True)</code></td><td>Menumpuk banyak tabel; index disusun ulang</td></tr>
+<tr><td><code>OrdinalEncoder()</code></td><td>Mengubah teks (Cerah, Hujan…) menjadi angka 0,1,2… agar bisa masuk ke <code>CategoricalNB</code>; dipakai lewat <code>.fit_transform(df[fitur_cols])</code></td></tr>
+</table></div>
+<div class="note">Periksa konsistensi nama kolom: pada PDF, dict data memakai <code>Jarak</code>, <code>Bangun</code>, <code>Transport</code>, sedangkan <code>fitur_cols</code> memakai <code>Jarak_Kos</code>, <code>Jam_Bangun</code>, <code>Transportasi</code>. Nama harus sama persis atau muncul <code>KeyError</code>.</div>
+
+<h2 id="assoc">10. Association Rules (Market Basket Analysis)</h2>
+<div class="use"><b>Kegunaan:</b> menemukan produk yang sering dibeli bersama untuk penempatan rak, paket promo, dan rekomendasi. Aturan ditulis X → Y (antecedent → consequent) dan menunjukkan <b>keterkaitan, bukan sebab-akibat</b>.</div>
+<h3>Cara mengubah data ke format biner</h3>
+<p>Data harus berupa <b>Binary Transaction Matrix</b>: baris = transaksi, kolom = produk, 1 = dibeli, 0 = tidak.</p>
+<pre><code># Python
+data = pd.read_csv("market.csv", sep=";")           # sep=";" karena pemisah titik koma
+data.info(); data.head()                            # cek struktur
+data.isnull().sum(); data.duplicated().sum()        # cek missing & duplikat
+data_numeric = data.apply(pd.to_numeric, errors="coerce")  # paksa jadi angka
+data_binary  = data_numeric.eq(1)                   # True jika nilainya 1
+data_binary.sum().sort_values(ascending=False)      # frekuensi tiap produk</code></pre>
+<pre><code># R
+data <- read.csv("market.csv", sep=";", header=TRUE, check.names=FALSE)
+colSums(is.na(data)); sum(duplicated(data))
+data_numeric <- as.data.frame(lapply(data, as.numeric))
+data_binary  <- as.matrix(data_numeric) == 1
+colSums(data_binary)</code></pre>
+<div class="tw"><table>
+<tr><th>Sintaks</th><th>Artinya</th></tr>
+<tr><td><code>sep=";"</code></td><td>Pemisah kolom CSV adalah titik koma</td></tr>
+<tr><td><code>check.names=FALSE</code> (R)</td><td>Nama kolom dibiarkan asli, tidak diubah otomatis</td></tr>
+<tr><td><code>pd.to_numeric(errors="coerce")</code></td><td>Konversi ke angka; nilai yang gagal menjadi NaN, bukan error</td></tr>
+<tr><td><code>.eq(1)</code> / <code>== 1</code></td><td>Mengubah angka menjadi boolean (True/False) sebagai format biner</td></tr>
+<tr><td><code>lapply(data, as.numeric)</code></td><td>Terapkan <code>as.numeric</code> ke tiap kolom</td></tr>
+</table></div>
+<div class="note">Pastikan kolom Transaction ID tidak ikut dikonversi menjadi kolom produk.</div>
+
+<h3>Metrik</h3>
+<div class="tw"><table>
+<tr><th>Metrik</th><th>Rumus</th><th>Kegunaan & interpretasi</th></tr>
+<tr><td>Support</td><td>transaksi berisi X / total transaksi</td><td>Seberapa sering itemset muncul. Contoh Bread+Butter = 250/1000 = 25%</td></tr>
+<tr><td>Confidence</td><td>Support(X∩Y) / Support(X)</td><td>Peluang Y dibeli jika X dibeli. 250/400 = 62,5%</td></tr>
+<tr><td>Lift</td><td>Confidence / Support(Y)</td><td>>1 positif, =1 independen, <1 negatif. 0,625/0,30 = 2,08</td></tr>
+<tr><td>Leverage</td><td>Support(X,Y) − Support(X)·Support(Y)</td><td>Selisih kemunculan aktual vs yang diharapkan jika independen</td></tr>
+<tr><td>Conviction</td><td>(1 − Support(Y)) / (1 − Confidence)</td><td>Kekuatan implikasi; =1 independen; tak hingga jika confidence = 1 (tangani khusus)</td></tr>
+</table></div>
+<pre><code>def support_pair(x, y, data):
+    return (data[x] & data[y]).mean()   # & = DAN logika; mean() dari True/False = proporsi
+
+def confidence_rule(x, y, data):
+    return support_pair(x, y, data) / data[x].mean()
+
+def lift_rule(x, y, data):
+    return confidence_rule(x, y, data) / data[y].mean()</code></pre>
+<p>Trik: pada kolom boolean, <code>.mean()</code> otomatis menghitung proporsi True, yaitu nilai support.</p>
+
+<h3>Apriori</h3>
+<div class="use"><b>Kegunaan:</b> mencari <b>Frequent Itemset</b> (itemset dengan support ≥ minimum support). Prinsip Apriori: jika itemset tidak frequent, semua superset-nya pasti tidak frequent, sehingga pencarian bisa dipangkas. Mudah dipahami, tapi bisa lambat jika kandidat sangat banyak.</div>
+<p>Langkah: hitung support 1-itemset → buang yang di bawah minimum → bentuk 2-itemset → hitung support → buang → bentuk 3-itemset → ulangi sampai tidak ada yang baru.</p>
+<pre><code># Python (mlxtend)
+from mlxtend.frequent_patterns import apriori, association_rules
+fi = apriori(data_binary, min_support=0.05, use_colnames=True, max_len=3)
+fi = fi.sort_values(by="support", ascending=False)
+rules = association_rules(fi, metric="confidence", min_threshold=0.50)
+rules_lift = rules[rules["lift"] > 1].sort_values(by="lift", ascending=False)
+top_rules = rules_lift.head(10)</code></pre>
+<pre><code># R (arules)
+library(arules)
+transactions <- as(data_binary, "transactions")
+rules <- apriori(transactions,
+  parameter = list(support=0.05, confidence=0.50, minlen=2, maxlen=3, target="rules"))
+rules_sorted <- sort(subset(rules, lift > 1), by="lift", decreasing=TRUE)
+inspect(head(rules_sorted, 10))</code></pre>
+<div class="tw"><table>
+<tr><th>Parameter</th><th>Artinya</th></tr>
+<tr><td><code>min_support</code> / <code>support</code></td><td>Batas minimum support. Makin kecil = makin banyak itemset (dan makin lambat); makin besar = makin sedikit</td></tr>
+<tr><td><code>use_colnames=True</code></td><td>Tampilkan nama produk, bukan nomor kolom</td></tr>
+<tr><td><code>max_len</code> / <code>maxlen</code>, <code>minlen</code></td><td>Batas jumlah item per kombinasi</td></tr>
+<tr><td><code>metric="confidence"</code>, <code>min_threshold=0.5</code></td><td>Ukuran penyaring aturan dan nilai ambang minimumnya</td></tr>
+<tr><td><code>target="rules"</code> / <code>"frequent itemsets"</code> (R)</td><td>Hasil berupa aturan, atau hanya itemset</td></tr>
+<tr><td><code>as(x, "transactions")</code> (R)</td><td>Mengubah matriks biner menjadi objek transaksi yang dipahami arules</td></tr>
+<tr><td><code>subset(rules, lift > 1)</code> / <code>rules[rules["lift"]>1]</code></td><td>Menyaring aturan dengan asosiasi positif</td></tr>
+<tr><td><code>sort(..., by="lift", decreasing=TRUE)</code></td><td>Mengurutkan dari lift terbesar</td></tr>
+</table></div>
+<div class="note">Confidence tinggi belum tentu hubungan kuat: Bread→Milk (conf 0,85, lift 0,95) tidak meningkatkan peluang beli Milk. Karena itu selalu cek Lift. Lift tertinggi pun belum tentu rekomendasi bisnis terbaik; pertimbangkan juga support dan jumlah transaksi pendukung.</div>
+
+<h3>FP-Growth</h3>
+<div class="use"><b>Kegunaan:</b> sama seperti Apriori (mencari frequent itemset) tetapi <b>tanpa membangkitkan kandidat</b>, memakai struktur FP-Tree. Biasanya lebih efisien untuk data besar atau padat.</div>
+<p>FP-Tree: hitung frekuensi item → urutkan menurun → buang yang di bawah minimum support → urutkan item tiap transaksi → masukkan ke pohon (awalan yang sama berbagi jalur) → gali pola dari pohon.</p>
+<pre><code>from mlxtend.frequent_patterns import fpgrowth
+fp = fpgrowth(data_binary, min_support=0.05, use_colnames=True, max_len=3)
+fp = fp.sort_values(by="support", ascending=False)
+fp_rules = association_rules(fp, metric="confidence", min_threshold=0.50)</code></pre>
+<p>Parameternya sama persis dengan <code>apriori</code>, sehingga mudah dibandingkan (<code>len(fi)</code> vs <code>len(fp)</code>, atau waktu dengan <code>time.time()</code>). Di R, <code>arules</code> tidak menyediakan FP-Growth sehingga perlu package tambahan.</p>
+<div class="tw"><table>
+<tr><th>Aspek</th><th>Apriori</th><th>FP-Growth</th></tr>
+<tr><td>Pendekatan</td><td>Candidate generation</td><td>Pattern growth (FP-Tree)</td></tr>
+<tr><td>Pemindaian data</td><td>Berulang tiap level</td><td>Umumnya dua kali</td></tr>
+<tr><td>Kinerja</td><td>Lambat bila kandidat banyak</td><td>Sering lebih efisien</td></tr>
+<tr><td>Kompleksitas</td><td>Mudah dipahami</td><td>Lebih kompleks</td></tr>
+</table></div>
+
+<h3>Visualisasi</h3>
+<pre><code>plt.scatter(rules_sorted["support"], rules_sorted["confidence"], c=rules_sorted["lift"], cmap="viridis")
+plt.xlabel("Support"); plt.ylabel("Confidence"); plt.colorbar(label="Lift"); plt.show()
+
+import networkx as nx
+G = nx.DiGraph()                                   # graf berarah: antecedent -> consequent
+for _, row in top_rules.iterrows():
+    for s in list(row["antecedents"]):
+        for t in list(row["consequents"]):
+            G.add_edge(s, t, weight=row["lift"])
+nx.draw(G, with_labels=True, node_color="lightblue", node_size=2000, arrows=True)</code></pre>
+<p><b>Scatter plot</b>: sumbu X support, Y confidence, warna = lift (cepat melihat aturan terbaik). <b>Graph network</b>: node = produk, panah = aturan (cocok melihat hubungan antarproduk). Di R: <code>plot(rules, method="scatterplot")</code> dan <code>method="graph"</code>. <code>antecedents</code>/<code>consequents</code> bertipe frozenset, jadi diubah dengan <code>list()</code> sebelum di-loop.</p>
+
+<h3>Latihan manual (10 transaksi)</h3>
+<p>Dari tabel di PDF: Bread muncul di 7 transaksi (support 0,7), Butter 7 transaksi (0,7), Bread+Butter 5 transaksi (T001, T002, T005, T008, T010 → 0,5). Confidence Bread→Butter = 0,5/0,7 ≈ 0,714; Butter→Bread juga ≈ 0,714; Lift = 0,714/0,7 ≈ 1,02, artinya hampir independen (asosiasi positif sangat lemah).</p>
+
+<h2 id="fs">11. Feature Selection</h2>
+<p>Terlalu banyak fitur memicu <b>Curse of Dimensionality</b> (model lambat, bingung, overfitting). Feature Selection memilih subset fitur paling relevan. Ada tiga pendekatan:</p>
+<h3>Filter Method</h3>
+<div class="use"><b>Kegunaan:</b> penyaringan awal berbasis statistik tanpa melibatkan model ML. Sangat cepat, tahan overfitting, tapi mengabaikan interaksi antar-fitur. Cocok untuk puluhan ribu fitur.</div>
+<pre><code># Python
+df.corr()                                   # matriks korelasi (Pearson)
+from sklearn.feature_selection import SelectKBest, f_classif, mutual_info_classif
+sel = SelectKBest(score_func=f_classif, k=10)   # pilih 10 fitur skor ANOVA tertinggi
+X_new = sel.fit_transform(X, y)</code></pre>
+<pre><code># R
+cor(data)                                    # korelasi
+findCorrelation(cor(data), cutoff = 0.9)     # caret: indeks fitur yang saling beririsan (multikolinearitas)
+filterVarImp(x, y)                           # caret: AUC tiap fitur</code></pre>
+<p><code>k=10</code> jumlah fitur yang dipertahankan; <code>f_classif</code> uji ANOVA; <code>mutual_info_classif</code> menangkap hubungan non-linear; <code>fit_transform(X,y)</code> menghitung skor lalu mengembalikan X hanya berisi fitur terpilih.</p>
+<h3>Wrapper Method</h3>
+<div class="use"><b>Kegunaan:</b> mencoba berbagai kombinasi fitur dengan melatih model berulang kali. Akurasi tinggi karena mempertimbangkan interaksi, tapi lambat dan berat. Cocok bila fitur sudah sedikit dan butuh akurasi maksimal.</div>
+<pre><code>from sklearn.feature_selection import RFE, RFECV
+from sklearn.linear_model import LogisticRegression
+rfe = RFE(estimator=LogisticRegression(), n_features_to_select=5)  # buang fitur terlemah secara rekursif
+rfe.fit(X, y)
+rfe.support_      # True/False fitur terpilih
+rfe.ranking_      # peringkat (1 = terpilih)
+# RFECV = sama, tapi jumlah fitur optimal dipilih otomatis lewat cross-validation</code></pre>
+<p>Di R: <code>rfe()</code> (caret, berbasis cross-validation), <code>Boruta()</code> (membandingkan fitur dengan fitur acak “shadow”), <code>step()</code> (forward/backward berbasis AIC). Python lain: <code>SequentialFeatureSelector</code> (sklearn atau mlxtend).</p>
+<h3>Embedded Method</h3>
+<div class="use"><b>Kegunaan:</b> seleksi terjadi otomatis saat model dilatih. Relatif cepat, overfitting rendah, tapi bergantung pada algoritma (Lasso, Decision Tree, Random Forest, XGBoost).</div>
+<pre><code>from sklearn.linear_model import Lasso
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.feature_selection import SelectFromModel
+
+Lasso(alpha=0.1).fit(X, y).coef_            # koefisien 0 = fitur dibuang (L1)
+rf = RandomForestClassifier(random_state=42).fit(X, y)
+rf.feature_importances_                      # skor kepentingan tiap fitur
+sfm = SelectFromModel(rf, threshold="median")  # pertahankan fitur di atas median
+X_new = sfm.fit(X, y).transform(X)</code></pre>
+<p>Di R: <code>glmnet(x, y, alpha = 1)</code> (alpha = 1 berarti Lasso, koefisien lemah dipaksa 0) dan <code>importance()</code> / <code>varImpPlot()</code> dari package <code>randomForest</code> (Mean Decrease Gini). <code>threshold</code> adalah batas kepentingan minimum.</p>
+<h3>Perbandingan</h3>
+<div class="tw"><table>
+<tr><th>Kriteria</th><th>Filter</th><th>Wrapper</th><th>Embedded</th></tr>
+<tr><td>Melibatkan model?</td><td>Tidak</td><td>Ya (berulang)</td><td>Ya (sekali, saat training)</td></tr>
+<tr><td>Kecepatan</td><td>Sangat cepat</td><td>Sangat lambat</td><td>Sedang/cepat</td></tr>
+<tr><td>Risiko overfitting</td><td>Sangat rendah</td><td>Tinggi (data kecil)</td><td>Rendah</td></tr>
+<tr><td>Interaksi fitur</td><td>Diabaikan</td><td>Dievaluasi penuh</td><td>Terbatas (oleh model)</td></tr>
+<tr><td>Kapan dipakai</td><td>Pembersihan awal, fitur sangat banyak</td><td>Butuh akurasi maksimal, fitur sedikit</td><td>Akurasi tinggi tanpa waktu lama</td></tr>
+</table></div>
+
+<h2 id="ringkasan" class="big">RANGKUMAN PEMILIHAN METODE</h2>
+<p class="bigsub">Ringkasan: pilih metode yang mana?</p>
+<p class="sub" style="text-align:center;margin:0 auto 1em">Cocokkan kondisi datamu dengan baris di bawah, lihat metodenya, lalu bandingkan dengan contoh kasus nyata.</p>
+<div class="tw"><table>
+<tr><th>No</th><th>Kondisi data</th><th>Metode</th><th>Contoh kasus nyata</th></tr>
+<tr><td>1</td><td>Numerik, bersih</td><td><b>K-Means</b></td><td>Segmentasi pelanggan toko berdasarkan gaji bulanan dan pengeluaran belanja (dua kolom angka tanpa data aneh).</td></tr>
+<tr><td>2</td><td>Numerik, ada outlier penting</td><td><b>K-Medoids</b></td><td>Mengelompokkan transaksi nasabah bank yang memuat beberapa transaksi sangat besar; transaksi ekstrem itu tidak boleh dibuang dan tidak boleh menggeser pusat cluster.</td></tr>
+<tr><td>3</td><td>Kategorik murni</td><td><b>K-Modes</b></td><td>Mengelompokkan responden survei dari jawaban teks: pendidikan terakhir, kategori produk favorit, dan metode pembayaran (S1, Fashion, E-Wallet).</td></tr>
+<tr><td>4</td><td>Campuran numerik + kategorik</td><td><b>K-Prototypes</b></td><td>Segmentasi pelanggan e-commerce dari usia, pendapatan, dan total belanja (angka) bersama jenis kelamin, kota, dan metode bayar (teks).</td></tr>
+<tr><td>5</td><td>Pola lengkung non-linear, ada noise</td><td><b>DBSCAN</b></td><td>Mencari area kepadatan titik lokasi (misalnya titik kejadian atau pelanggan di peta), sambil menandai lokasi yang terisolasi sebagai noise (-1).</td></tr>
+<tr><td>6</td><td>Elips tumpang tindih, butuh probabilitas</td><td><b>Gaussian Mixture Model</b></td><td>Segmentasi nasabah yang tumpang tindih, misalnya satu orang punya peluang 70% masuk "pengguna aktif" dan 30% "pengguna musiman".</td></tr>
+<tr><td>7</td><td>Ada label, fitur kategorik/teks</td><td><b>Naive Bayes</b></td><td>Memprediksi apakah mahasiswa akan hadir kuliah (Ya/Tidak) dari jarak kos, jam bangun, dan transportasi; juga klasifikasi email spam.</td></tr>
+<tr><td>8</td><td>Data transaksi, cari produk bersamaan</td><td><b>Apriori / FP-Growth</b></td><td>Menemukan produk yang sering dibeli bersamaan di minimarket, misalnya roti + susu, untuk penataan rak dan paket promo.</td></tr>
+<tr><td>9</td><td>Fitur terlalu banyak</td><td><b>Filter → Embedded → Wrapper</b></td><td>Data dengan puluhan kolom: saring cepat dulu dengan Filter (<code>SelectKBest</code>), lalu Lasso/Random Forest (Embedded), terakhir RFE (Wrapper) pada fitur yang tersisa.</td></tr>
+</table></div>
+<footer>Dirangkum By DANIEL</footer>
+</main>
+</body>
+</html>
